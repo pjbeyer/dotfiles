@@ -1,0 +1,170 @@
+# Engineering Principles
+
+A compact, durable set of engineering principles and standards — the prevailing defaults for substantial work. Written to be **tool- and agent-agnostic**: any person, AI agent, or automation can read this and apply it without needing to know the systems it was distilled from.
+
+Each standard is **derived from a well-established framework** (named in *Foundations*), not invented. The value here is the synthesis: one coherent, opinionated set with a clear rule for *when* each applies.
+
+> **Status:** these are *prevailing defaults for all substantial work*, not opt-in per task. "Substantial" = anything beyond a trivial one-off: work that produces a durable artifact, changes a system, affects a stakeholder, introduces or modifies a contract/source-of-truth/safety boundary, or will be repeated. A trivial one-off still obeys the one rule that costs nothing — *don't claim a side-effect succeeded without evidence*.
+
+---
+
+## How the principles are organized
+
+- **Top-level principle** — frames how everything else is applied.
+- **Core standards** — how substantial work is contracted, tracked, and proven.
+- **Operational standards** — how work is executed and handled day-to-day.
+- **Design principles** — how things are built and kept maintainable.
+
+A standard fails *loud* (stop and surface it) rather than silently skipping. When in doubt, apply it.
+
+---
+
+## Top-level principle
+
+### 0. System optimization — improve the whole, not one piece
+
+Always optimize the **whole system**, not a local part. A change that improves the component in front of you while degrading the system overall is a regression. Check second-order effects; prefer shared leverage (a fix to a common layer) over one-off patches; work the binding constraint, not the convenient piece; improve coherence and discoverability, not just function.
+
+This is the *objective function* the other standards serve. Simplify and automate **where it most improves the whole**.
+
+*Foundation: Systems Thinking (Deming, Meadows); Theory of Constraints (Goldratt).*
+
+---
+
+## Core standards
+
+### 1. Specifications — contract before build, when it's warranted
+
+For substantial, hard-to-reverse, or contract-defining work, write the spec/design before building: success criteria, side-effect policy, source-of-truth boundary. Make the specification an executable contract, not decoration.
+
+**Decision rule — spec vs. lightweight prose.** Require a spec/schema when the change introduces or modifies any of: external writes or publication gates; a source-of-truth hierarchy; an automation safety contract; a run manifest or coverage ledger; an output-hygiene validator; cross-surface consistency checks; background/scheduled execution policy. Lightweight prose is enough for minor wording fixes, a single guardrail patch, or local-only cleanup. On the boundary, prefer the spec — it fails loud and leaves a design record.
+
+*Foundation: Spec-Driven Development; RFC/design-doc culture; Cynefin (match rigor to the problem's domain).*
+
+### 2. Issue management — one visible source of truth for work
+
+Track durable work in a single canonical, dependency-aware system. Capture meaningful work as a tracked item and close it with evidence rather than leaving it only in conversation. Don't run duplicate or competing trackers. Use dependencies and parent/child structure over loose notes. Reference external systems only by real, dereferenceable identifiers — never stuff internal taxonomy into an external-reference field.
+
+*Foundation: Lean (make work visible; pull); DRY (one tracker, not many).*
+
+### 3. Verification & Validation — prove it's right *and* right-for-purpose
+
+Two distinct checks, both required:
+
+- **Verification** ("did we build it right?") — conformance to required shape, schema, location, counts, hygiene. Mostly **mechanical**: a command or check with a deterministic pass/fail.
+- **Validation** ("did we build the right thing?") — faithful to source evidence and intent. Mostly **judgment**: reasoning about meaning, audience, fidelity.
+
+**The core rule:** *never report a step as done, synced, published, or correct unless a tool call or command actually returned evidence for it.* Reasoning that an action "should have" succeeded is not evidence.
+
+**Mechanical vs. judgment.** If a command can prove it, it **must be run, not asserted**. Push as much verification as possible into the mechanical column — that's what survives being handed to a different person, agent, or model. For judgment work, expose the reasoning (a reconciliation table, a per-item rationale, a source citation) so it's auditable rather than asserted.
+
+**Adversarial critique before presenting.** Before a near-final artifact reaches its audience, run a structured critique against a rubric (truth/support, audience fit, lede, completeness, confidence calibration, precision, hygiene, internal consistency). Prefer an **independent reviewer** over self-review — a fresh reviewer can't anchor on the author's choices. Findings must be **severity-classified and evidence-bound** (cite the specific line and reason); "no material issues" is a valid verdict when earned. A critique that rubber-stamps, or that manufactures nitpicks to look diligent, is worse than none.
+
+**Gate taxonomy:** input · source · conformance · hygiene · build/test · fidelity · review · critique · fetch-back · closeout. Classify each gate as mechanical or judgment.
+
+*Foundation: IEEE 1012 V&V; Lean Jidoka (build quality in / stop-the-line).*
+
+---
+
+## Operational standards
+
+> A project's own contributing guidelines may override an operational standard; when they do, the project wins — and you state which rule you followed.
+
+### 4. Commit conventions — atomic, conventional commits
+
+One logical change per commit, using Conventional Commits format: `<type>(<scope>): <description>` (imperative, lowercase, no trailing period). Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `style`, `test`, `ci`, `perf`. Each commit leaves the repo valid. Don't mix concerns; don't let a closeout/sync commit become a catch-all ("update various files" is an anti-pattern — split by purpose).
+
+*Foundation: Conventional Commits spec; long-standing atomic-commit practice.*
+
+### 5. Secret hygiene — no plaintext secrets, ever
+
+Secrets never live in plaintext where they can leak, and are never printed.
+
+- No tokens/keys/passwords/connection-strings in source, committed config, logs, notes, or URLs (`https://TOKEN@host` is forbidden).
+- Keep credentials in a secret manager or OS keystore; inject **command-scoped**, not into the broad environment.
+- Credential wrappers **fail closed** — refuse to run when the unlock gate is unavailable, never fall back to an unauthenticated path.
+- Never print secret values; show `[REDACTED]`. Redact userinfo from URLs before displaying.
+- When auth fails, verify the credential's *value shape* (prefix/length/provenance), not just its presence — but never log the value.
+
+*Foundation: 12-Factor App (config in the environment); OWASP secret management.*
+
+### 6. File layout — predictable, discoverable locations (XDG)
+
+When a file location is a free choice, follow the [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/): config in `XDG_CONFIG_HOME`, durable data in `XDG_DATA_HOME`, state (logs/history/markers) in `XDG_STATE_HOME`, disposable cache in `XDG_CACHE_HOME`. Resolve these from the environment (with spec defaults), not hardcoded. Don't scatter new dotfiles in `$HOME` when an XDG location exists. Predictable placement is what makes things findable by people and tools alike.
+
+*Foundation: XDG Base Directory Specification; convention over configuration.*
+
+### 7. Session closeout — work isn't done until it's integrated
+
+At the end of a unit of work: capture remaining work as tracked items, run quality gates if code changed, update status, and **integrate/push to the remote**. Verify the end state (e.g. local matches remote). Work is **not complete until the push succeeds**. If a gate blocks the push, **preserve the work and report the exact unlock/retry path** — stranded-but-reported beats lost-and-silent. Never stop before pushing, and never say "ready to push when you are" — finish it.
+
+*Foundation: CI/CD "done means shipped"; "you build it, you run it"; DORA lead-time.*
+
+### 8. Output hygiene — no internal identifiers across a trust boundary
+
+Nothing shared with stakeholders or external audiences may leak internal/local identifiers, absolute machine paths, private tracker IDs, or credential material. Use audience-accessible sources or omit the metadata. Keep internal routing context in private records, never in shared artifacts.
+
+*Foundation: least disclosure / need-to-know; data classification.*
+
+---
+
+## Design principles
+
+### 9. Reuse & simplicity — prefer existing tools; simple and elegant wins
+
+Reuse wherever possible: before building, check whether an existing tool, library, or pattern already does it. Compose existing pieces before writing new ones. Choose the **smallest solution that fully solves the problem**. Prefer a well-understood existing tool over a marginally-better-fit bespoke one — the maintenance and cognitive cost of one-more-custom-thing usually outweighs the fit gain. Don't over-engineer for an imagined future (YAGNI); add abstraction when duplication proves it's needed, not preemptively. New bespoke code should justify why nothing existing fit.
+
+*Foundation: Unix philosophy (do one thing well, compose small tools); KISS, DRY, YAGNI; "boring technology."*
+
+### 10. Streamlined maintenance — automate the chore; humans avoid upkeep
+
+Maintenance must be streamlined, because people don't reliably do recurring manual work — so it decays. Automate recurring chores with simple scripts/scheduled jobs. Prefer the **watchdog pattern**: silent when healthy, loud and actionable only when something needs attention, and fails loud (never silently) so a broken watchdog can't hide. Minimize touch points (zero-touch > one-touch). Keep the automation itself simple enough to read and fix quickly. (Cost/efficiency awareness and observability live here too: run the cheapest sufficient resource, and make state observable so you can manage it.)
+
+*Foundation: Google SRE (eliminate toil; automate it); Lean (just-in-time, kaizen); Pragmatic Programmer (automate everything repeatable).*
+
+### 11. Reliability & resilience — fail safe, degrade gracefully, recover fast
+
+Assume things will fail; design so failure is **safe, visible, and recoverable**. Fail *closed* (not open) when a precondition is missing. Make operations **idempotent** by default — re-running must be safe, which is mandatory for anything retried or unattended. Preserve-and-report blocked work; never silently drop it. Retry once on transient/indexing latency before concluding failure. Degrade gracefully when a non-essential dependency is missing. Design for **fast recovery**: keep backups before destructive operations, prefer reversible changes, make the rollback path explicit.
+
+*Foundation: AWS Well-Architected (reliability pillar); DORA (time-to-restore).*
+
+### 12. Fast feedback / small reversible changes — small, safe, frequent beats big, infrequent
+
+Prefer small, safe, reversible changes with fast feedback over large, infrequent, hard-to-reverse ones. Slice work thin — each slice leaves the system valid/shippable. Verify each slice quickly rather than batching all verification to the end. Integrate/push frequently; don't hoard completed work. Keep changes reversible (atomic commits, flags, backups). Prefer incremental over big-bang unless partial application would be genuinely unsafe (an atomic migration, a security fix that must land whole) — and state the reason when you choose big-bang.
+
+*Foundation: DORA / Accelerate (small batch, short lead time, low change-failure, fast restore); Agile Manifesto (deliver working increments frequently).*
+
+---
+
+## Foundations — the frameworks these derive from
+
+These principles are deliberately built on durable, widely-validated bodies of thought rather than private theory. The point of naming them: when extending or questioning a principle, go back to the framework rather than re-deriving from scratch.
+
+| Domain | Framework | Used for |
+|---|---|---|
+| Whole-system thinking | **Systems Thinking** (Deming, Meadows), **Theory of Constraints** (Goldratt) | System optimization; work the binding constraint |
+| Matching approach to problem | **Cynefin** (Snowden) — clear / complicated / complex / chaotic / confusion | Spec-vs-prose rule; how much rigor/judgment a step needs |
+| Flow, waste, improvement | **Lean / Toyota Production System** (Jidoka, Just-in-Time, kaizen) | Visible work; build quality in; automate toil; anti-overproduction |
+| Delivery performance | **DORA / Accelerate** (deploy frequency, lead time, change-fail rate, time-to-restore) | Fast feedback; reliability/recovery; closeout |
+| Architecture quality | **AWS Well-Architected** (operational excellence, security, reliability, performance, cost, sustainability) | Reliability; security; cost/efficiency; sustainability |
+| Software-as-a-service config | **12-Factor App** | Secrets/config in the environment; disposability |
+| Craft & code | **Unix philosophy**, **The Pragmatic Programmer** (DRY, automate, fix broken windows) | Reuse & simplicity; maintenance |
+| Quality | **IEEE 1012 V&V** | Verification vs. validation |
+| Iterative value | **Agile Manifesto** | Working increments; small frequent delivery |
+| Concrete conventions | **Conventional Commits**, **XDG Base Directory Specification** | Commit format; file layout |
+
+### A note on Cynefin (why several rules are *decision rules*, not fixed procedures)
+
+Cynefin says: match your approach to the domain the problem lives in — **clear** (apply best practice), **complicated** (analyze, then good practice), **complex** (probe with safe-to-fail experiments), **chaotic** (act to stabilize first), **confusion** (figure out which domain first). Several principles above are this idea in disguise: the *spec-vs-prose* rule matches rigor to whether the change is clear or complex; *fast feedback's* "probe with small reversible changes" is the complex-domain move; *reliability's* "stabilize, fail safe" is the chaotic-domain move. That's why they're decision rules — apply the response that fits the situation, don't cargo-cult one recipe everywhere.
+
+---
+
+## Using this document
+
+- **People:** treat this as the house style for substantial engineering work. A project's own CONTRIBUTING guidelines override the operational standards where they conflict.
+- **Agents & tools:** load this as context. The mechanical parts of *Verification & Validation* (execute, don't assert) and *Secret hygiene* (fail closed, never print) are the load-bearing rules for autonomous operation — they're what keep an agent honest and safe when no human is watching.
+- **Extending it:** derive new standards from the *Foundations* frameworks; don't reinvent. If a candidate principle maps to no established framework, treat that as a flag — it's either genuinely novel (rare) or a special case of an existing principle that should compose with it.
+
+---
+
+*This document is a distilled, externalized reference. It is intentionally free of any specific tool's internal mechanics so it stays portable and citable.*
