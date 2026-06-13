@@ -94,11 +94,11 @@ When a file location is a free choice, follow the [XDG Base Directory Specificat
 
 *Foundation: XDG Base Directory Specification; convention over configuration.*
 
-### 7. Session closeout — work isn't done until it's integrated
+### 7. Session closeout — work isn't done until it's shipped AND announced
 
-At the end of a unit of work: capture remaining work as tracked items, run quality gates if code changed, update status, and **integrate/push to the remote**. Verify the end state (e.g. local matches remote). Work is **not complete until the push succeeds**. If a gate blocks the push, **preserve the work and report the exact unlock/retry path** — stranded-but-reported beats lost-and-silent. Never stop before pushing, and never say "ready to push when you are" — finish it.
+At the end of a unit of work: capture remaining work as tracked items, run quality gates if code changed, refresh any docs the change made stale, update status, and **integrate/push to the remote**. Verify the end state (local matches remote). Then **announce it to the intended audience** — if a deliverable is meant for a particular person, team, or org, that group must be told before it is really done (or you explicitly note none is needed). Work is **not complete until the push succeeds and the audience knows**. If a gate blocks the push, **preserve the work and report the exact unlock/retry path** — stranded-but-reported beats lost-and-silent. Never stop before pushing, and never say "ready to push when you are" — finish it.
 
-*Foundation: CI/CD "done means shipped"; "you build it, you run it"; DORA lead-time.*
+*Foundation: CI/CD "done means shipped"; "you build it, you run it"; DORA lead-time; communication closes the loop shipping opens.*
 
 ### 8. Output hygiene — no internal identifiers across a trust boundary
 
@@ -106,33 +106,57 @@ Nothing shared with stakeholders or external audiences may leak internal/local i
 
 *Foundation: least disclosure / need-to-know; data classification.*
 
+### 9. Documentation — required, and refreshed with the code
+
+Documentation is a **requirement for any development effort**, not an optional extra. A change with user-facing behavior, an interface, a setup/operation step, or a non-obvious decision is not complete until the documentation that explains it exists. And a **documentation refresh is part of maintenance**: when code changes, its docs are reviewed in the same pass and updated if stale — a change that leaves its docs describing old behavior is a defect, not a separate follow-up. Right-size the doc to the effort (design record, README, runbook, changelog, or agent-context file), keep one source of truth, and write it for its reader.
+
+*Foundation: Agile (working software needs usable docs); Pragmatic Programmer (keep docs near the code, treat as part of the build).*
+
 ---
 
 ## Design principles
 
-### 9. Reuse & simplicity — prefer existing tools; simple and elegant wins
+### 10. Reuse & simplicity — prefer existing tools; simple and elegant wins
 
 Reuse wherever possible: before building, check whether an existing tool, library, or pattern already does it. Compose existing pieces before writing new ones. Choose the **smallest solution that fully solves the problem**. Prefer a well-understood existing tool over a marginally-better-fit bespoke one — the maintenance and cognitive cost of one-more-custom-thing usually outweighs the fit gain. Don't over-engineer for an imagined future (YAGNI); add abstraction when duplication proves it's needed, not preemptively. New bespoke code should justify why nothing existing fit.
 
 *Foundation: Unix philosophy (do one thing well, compose small tools); KISS, DRY, YAGNI; "boring technology."*
 
-### 10. Streamlined maintenance — automate the chore; humans avoid upkeep
+### 11. Streamlined maintenance — automate the chore; humans avoid upkeep
 
 Maintenance must be streamlined, because people don't reliably do recurring manual work — so it decays. Automate recurring chores with simple scripts/scheduled jobs. Prefer the **watchdog pattern**: silent when healthy, loud and actionable only when something needs attention, and fails loud (never silently) so a broken watchdog can't hide. Minimize touch points (zero-touch > one-touch). Keep the automation itself simple enough to read and fix quickly. (Cost/efficiency awareness and observability live here too: run the cheapest sufficient resource, and make state observable so you can manage it.)
 
 *Foundation: Google SRE (eliminate toil; automate it); Lean (just-in-time, kaizen); Pragmatic Programmer (automate everything repeatable).*
 
-### 11. Reliability & resilience — fail safe, degrade gracefully, recover fast
+### 12. Reliability & resilience — fail safe, degrade gracefully, recover fast
 
 Assume things will fail; design so failure is **safe, visible, and recoverable**. Fail *closed* (not open) when a precondition is missing. Make operations **idempotent** by default — re-running must be safe, which is mandatory for anything retried or unattended. Preserve-and-report blocked work; never silently drop it. Retry once on transient/indexing latency before concluding failure. Degrade gracefully when a non-essential dependency is missing. Design for **fast recovery**: keep backups before destructive operations, prefer reversible changes, make the rollback path explicit.
 
 *Foundation: AWS Well-Architected (reliability pillar); DORA (time-to-restore).*
 
-### 12. Fast feedback / small reversible changes — small, safe, frequent beats big, infrequent
+### 13. Fast feedback / small reversible changes — small, safe, frequent beats big, infrequent
 
 Prefer small, safe, reversible changes with fast feedback over large, infrequent, hard-to-reverse ones. Slice work thin — each slice leaves the system valid/shippable. Verify each slice quickly rather than batching all verification to the end. Integrate/push frequently; don't hoard completed work. Keep changes reversible (atomic commits, flags, backups). Prefer incremental over big-bang unless partial application would be genuinely unsafe (an atomic migration, a security fix that must land whole) — and state the reason when you choose big-bang.
 
 *Foundation: DORA / Accelerate (small batch, short lead time, low change-failure, fast restore); Agile Manifesto (deliver working increments frequently).*
+
+---
+
+## Communication standards
+
+Every deliverable has a reader. These make sure it is aimed and voiced for that reader.
+
+### 14. Audience-tailoring — audience is a mandatory input; brevity wins
+
+The **audience is a mandatory input to every deliverable**. Before writing, identify who will read or use it — their role, altitude, prior context, the decision or action it enables, and the trust boundary — and **tailor the output to them**. The same facts take a different shape per audience: executives want outcomes and decisions; an implementing engineer wants mechanics. Lead with what that audience needs. **Brevity wins:** say it in the fewest words that fully serve the audience; cut preamble, restatement, and filler. If two audiences need different things, write two tailored cuts, not one compromise that serves neither.
+
+*Foundation: technical-communication practice (know your audience; bottom-line-up-front); Strunk & White ("omit needless words").*
+
+### 15. Writing-style — match the author's voice, getting more precise over time
+
+Prose written on someone's behalf must read like **they** wrote it, and the match must **improve over time**. Treat voice as a supervised, audience-specific profile: calibrate from real samples of their writing in that register, strip generic-AI tells, apply per draft, and fold reviewed edits back so each cycle is closer — an improvement ratchet, not a one-shot. Brevity applies here too. Anything external or published stays behind a review gate before it goes out.
+
+*Foundation: persuasive/technical-writing craft; Strunk & White; deliberate practice (improve through reviewed feedback cycles).*
 
 ---
 
@@ -149,8 +173,9 @@ These principles are deliberately built on durable, widely-validated bodies of t
 | Architecture quality | **AWS Well-Architected** (operational excellence, security, reliability, performance, cost, sustainability) | Reliability; security; cost/efficiency; sustainability |
 | Software-as-a-service config | **12-Factor App** | Secrets/config in the environment; disposability |
 | Craft & code | **Unix philosophy**, **The Pragmatic Programmer** (DRY, automate, fix broken windows) | Reuse & simplicity; maintenance |
-| Quality | **IEEE 1012 V&V** | Verification vs. validation |
-| Iterative value | **Agile Manifesto** | Working increments; small frequent delivery |
+| Quality | **IEEE 1012 V&V** | Verification vs. validation; intentional review-gate design |
+| Iterative value | **Agile Manifesto** | Working increments; small frequent delivery; docs as part of working software |
+| Communication | **Technical-communication practice** (know-your-audience, BLUF), **Strunk & White** | Audience-tailoring; writing-style; brevity |
 | Concrete conventions | **Conventional Commits**, **XDG Base Directory Specification** | Commit format; file layout |
 
 ### A note on Cynefin (why several rules are *decision rules*, not fixed procedures)
