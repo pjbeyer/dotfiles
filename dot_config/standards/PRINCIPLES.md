@@ -1,10 +1,33 @@
-# First Principles of Practice
+# Phil's Operating Principles — a personal specification
 
-A compact, durable set of principles and standards for how work gets done — the prevailing defaults for substantial work across engineering, security, communication, and operations. Written to be **tool- and agent-agnostic**: any person, AI agent, or automation can read this and apply it without needing to know the systems it was distilled from.
+**Spec version: 1.0.0** · Status: active · Canonical source of record (see *Status & canonical home* below)
 
-These started as engineering standards, but the set has outgrown that label — it now spans how work is built, secured, maintained, communicated, and shipped. The common thread is *first principles*: each standard is **derived from a well-established framework** (named in *Foundations*), not invented. The value here is the synthesis: one coherent, opinionated set with a clear rule for *when* each applies.
+This document is a **specification for how Phil's entire system of work should operate.** It is not documentation *about* a tool — it is the source specification that tools, devices, services, apps, agents, and even employment positions are expected to **conform to**. When Phil configures an AI agent, sets up a workstation, adopts a service, or evaluates a job, the question is: *does it operate the way this spec describes?*
 
-> **Status:** these are *prevailing defaults for all substantial work*, not opt-in per task. "Substantial" = anything beyond a trivial one-off: work that produces a durable artifact, changes a system, affects a stakeholder, introduces or modifies a contract/source-of-truth/safety boundary, or will be repeated. A trivial one-off still obeys the one rule that costs nothing — *don't claim a side-effect succeeded without evidence*.
+It is deliberately **substrate-independent**. It is not tied to any coding agent, project repository, online service, or workstation. Those are all just places a *copy* or an *implementation* of this spec happens to live. The spec is the durable thing; everything that reads it is downstream and replaceable.
+
+**This is the harness for everything else — including coding-agent harnesses.** A coding-agent harness (Hermes, Claude Code, an IDE assistant, a CI bot) is not a peer to this spec; it sits *inside* it. The spec is the outermost layer that wraps and governs every harness, tool, and workflow beneath it. So when a harness defines its own rules, those rules are expected to implement this spec — this spec does not implement them. If you think of your tools as harnesses that hold your work, this is the harness that holds the harnesses.
+
+A compact, durable set of principles and standards for how work gets done — spanning engineering, security, communication, and operations. Each is **derived from a well-established framework** (named in *Foundations*), not invented; the value is the synthesis into one coherent, opinionated set with a clear rule for *when* each applies.
+
+> **Scope of conformance:** this spec governs *every* tool, device, service, app, agent, or employment position Phil relies on. A system that contradicts it is misaligned and should be reconfigured, replaced, or — for a role — questioned. Conformance is the default expectation, not a nice-to-have.
+
+> **Status of the rules:** these are *prevailing defaults for all substantial work*, not opt-in per task. "Substantial" = anything beyond a trivial one-off: work that produces a durable artifact, changes a system, affects a stakeholder, introduces or modifies a contract/source-of-truth/safety boundary, or will be repeated. A trivial one-off still obeys the one rule that costs nothing — *don't claim a side-effect succeeded without evidence*.
+
+---
+
+## What it means to conform
+
+A tool, device, service, app, agent, or role **conforms to this spec (version 1.x)** when:
+
+- It **upholds the standards by default**, not only when asked — substantial work follows them without per-task opt-in.
+- Where it can't enforce a standard mechanically, it **doesn't silently violate it** — it surfaces the gap (fails loud) rather than quietly skipping.
+- It treats this document (not its own local config) as the **authority** when the two conflict, except where a project's own contributing guidelines deliberately override an *operational* standard — in which case the override is explicit and stated.
+- It can be pointed at the current spec version and **declare which version it implements**, so drift between the spec and an implementation is visible.
+
+**Implementations are projections of the spec, not the source.** Hermes skills, a workstation's dotfiles, a project's `AGENTS.md`, a service's settings — each is a *binding* of this spec into a particular substrate. They implement it; they do not own it. When the spec changes, implementations are updated to match — never the reverse.
+
+Conformance is graded, not binary: a system may fully implement some standards, partially others, and be unable to express a few. The goal is to **maximize conformance and make the gaps visible**, not to demand perfection from every substrate.
 
 ---
 
@@ -20,6 +43,7 @@ These started as engineering standards, but the set has outgrown that label — 
 A standard fails *loud* (stop and surface it) rather than silently skipping. When in doubt, apply it.
 
 ---
+
 
 ## Top-level principle
 
@@ -213,10 +237,19 @@ Cynefin says: match your approach to the domain the problem lives in — **clear
 
 ## Using this document
 
-- **People:** treat this as the house style for substantial engineering work. A project's own CONTRIBUTING guidelines override the operational standards where they conflict.
-- **Agents & tools:** load this as context. The mechanical parts of *Verification & Validation* (execute, don't assert) and *Secret hygiene* (fail closed, never print) are the load-bearing rules for autonomous operation — they're what keep an agent honest and safe when no human is watching.
-- **Extending it:** derive new standards from the *Foundations* frameworks; don't reinvent. If a candidate principle maps to no established framework, treat that as a flag — it's either genuinely novel (rare) or a special case of an existing principle that should compose with it.
+- **People:** treat this as the operating spec for substantial work across any domain. A project's own CONTRIBUTING guidelines may override an *operational* standard where they conflict — state which you followed.
+- **Agents & tools:** load this as the authority you conform to. The mechanical parts of *Verification & Validation* (execute, don't assert) and *Secret hygiene* (fail closed, never print) are the load-bearing rules for autonomous operation — they're what keep an agent honest and safe when no human is watching. Declare which spec version you implement.
+- **Evaluating a service, device, or job:** ask whether it lets you work the way this spec describes. Persistent, structural conflict with the spec is a signal of misalignment worth acting on.
+- **Extending it:** derive new standards from the *Foundations* frameworks; don't reinvent. If a candidate principle maps to no established framework, treat that as a flag — it's either genuinely novel (rare) or a special case of an existing principle that should compose with it. Bump the spec version when standards change (see *Status & canonical home*).
 
 ---
 
-*This document is a distilled, externalized reference. It is intentionally free of any specific tool's internal mechanics so it stays portable and citable.*
+## Status & canonical home
+
+This document is the **canonical source of record** for Phil's operating principles — the specification itself, not a copy of one. It is substrate-independent by design: it does not belong to any agent, repository, service, or machine.
+
+- **Versioning:** semantic. **MAJOR** = a breaking change to a standard's meaning or a removal (implementations must re-check conformance). **MINOR** = a new standard or a materially expanded one (backward-compatible). **PATCH** = wording/clarification with no change in obligation. The current version is stated at the top; changes are recorded in the accompanying CHANGELOG.
+- **Implementations are downstream.** Any place this content also lives — a coding agent's skills, a workstation's dotfiles, a project's `AGENTS.md`, a service's configuration — is an *implementation* that conforms to this spec. When the spec and an implementation disagree, the spec wins and the implementation is updated to match.
+- **Conformance is declarable.** An implementation should be able to say "implements Operating Principles vX.Y," so drift is visible and fixable.
+
+*This document is intentionally free of any specific tool's internal mechanics so it stays portable, citable, and durable across whatever tools, devices, services, agents, and roles come and go.*
