@@ -1,8 +1,8 @@
-# Engineering Principles
+# First Principles of Practice
 
-A compact, durable set of engineering principles and standards — the prevailing defaults for substantial work. Written to be **tool- and agent-agnostic**: any person, AI agent, or automation can read this and apply it without needing to know the systems it was distilled from.
+A compact, durable set of principles and standards for how work gets done — the prevailing defaults for substantial work across engineering, security, communication, and operations. Written to be **tool- and agent-agnostic**: any person, AI agent, or automation can read this and apply it without needing to know the systems it was distilled from.
 
-Each standard is **derived from a well-established framework** (named in *Foundations*), not invented. The value here is the synthesis: one coherent, opinionated set with a clear rule for *when* each applies.
+These started as engineering standards, but the set has outgrown that label — it now spans how work is built, secured, maintained, communicated, and shipped. The common thread is *first principles*: each standard is **derived from a well-established framework** (named in *Foundations*), not invented. The value here is the synthesis: one coherent, opinionated set with a clear rule for *when* each applies.
 
 > **Status:** these are *prevailing defaults for all substantial work*, not opt-in per task. "Substantial" = anything beyond a trivial one-off: work that produces a durable artifact, changes a system, affects a stakeholder, introduces or modifies a contract/source-of-truth/safety boundary, or will be repeated. A trivial one-off still obeys the one rule that costs nothing — *don't claim a side-effect succeeded without evidence*.
 
@@ -14,6 +14,8 @@ Each standard is **derived from a well-established framework** (named in *Founda
 - **Core standards** — how substantial work is contracted, tracked, and proven.
 - **Operational standards** — how work is executed and handled day-to-day.
 - **Design principles** — how things are built and kept maintainable.
+- **Communication standards** — how deliverables reach and read for their audience.
+- **Domain principles** — first-principles sets for a specific field (e.g. security), applied on top of the general ones when working in that domain.
 
 A standard fails *loud* (stop and surface it) rather than silently skipping. When in doubt, apply it.
 
@@ -94,9 +96,11 @@ When a file location is a free choice, follow the [XDG Base Directory Specificat
 
 *Foundation: XDG Base Directory Specification; convention over configuration.*
 
-### 7. Session closeout — work isn't done until it's shipped AND announced
+### 7. Session closeout — work isn't done until it's shipped AND shared
 
-At the end of a unit of work: capture remaining work as tracked items, run quality gates if code changed, refresh any docs the change made stale, update status, and **integrate/push to the remote**. Verify the end state (local matches remote). Then **announce it to the intended audience** — if a deliverable is meant for a particular person, team, or org, that group must be told before it is really done (or you explicitly note none is needed). Work is **not complete until the push succeeds and the audience knows**. If a gate blocks the push, **preserve the work and report the exact unlock/retry path** — stranded-but-reported beats lost-and-silent. Never stop before pushing, and never say "ready to push when you are" — finish it.
+At the end of a unit of work: capture remaining work as tracked items, run quality gates if code changed, refresh any docs the change made stale, update status, and **integrate/push to the remote**. Verify the end state (local matches remote). Then **share it with whoever would benefit** — a teammate, a manager, a community, the person who asked. If a deliverable is meant for a particular person, team, org, or community, tell them before it is really done. Work is **not complete until the push succeeds and the right people know**.
+
+This last part is a **habit worth building deliberately**, because the natural tendency is to under-share. So keep the friction low: **informal is the default** — a quick message, a status update, a one-line "shipped X, here's the link" usually suffices. Reserve formal write-ups for when the occasion genuinely calls for it. Don't let "I'd have to write something up" be the reason good work goes unshared. If a gate blocks the push, **preserve the work and report the exact unlock/retry path** — stranded-but-reported beats lost-and-silent. Never stop before pushing, and never say "ready to push when you are" — finish it.
 
 *Foundation: CI/CD "done means shipped"; "you build it, you run it"; DORA lead-time; communication closes the loop shipping opens.*
 
@@ -160,6 +164,28 @@ Prose written on someone's behalf must read like **they** wrote it, and the matc
 
 ---
 
+## Domain principles: security
+
+The standards above are domain-general. Some fields have their own first-principles framework worth applying directly. For **security**, the touchstone is Rick Howard's *Cybersecurity First Principles* (Wiley, 2023): strip security back to one irreducible goal and derive everything from it, rather than chasing a disconnected best-practice checklist.
+
+### S0. The absolute principle — reduce the probability of material impact
+
+> **Reduce the probability of a material impact to the organization due to a cyber event, over time.**
+
+Two words carry the weight. *Probability:* security is probabilistic, not binary — you lower likelihood, never reach zero. *Material:* only impact big enough to matter counts, which forces prioritization by consequence rather than by raw vulnerability count. A control is justified to the extent it measurably lowers the probability of *material* impact; if it doesn't ladder up to that, question it.
+
+### S1–S5. The five derived strategies
+
+1. **Zero Trust** — never trust by default; least-privilege, per-resource, continuously-verified access. Shrink the attack surface and blast radius so a compromise can't move freely. (Least-privilege, command-scoped, fail-closed credentials are Zero Trust applied to secrets — see standard #5.)
+2. **Intrusion Kill Chain Prevention** — model the adversary's sequence of steps and break it at multiple stages. Defend against the *campaign*, not a single indicator; map controls to real adversary playbooks, not a generic checklist.
+3. **Resilience** — assume prevention will sometimes fail; design so the organization survives and keeps delivering through an event. This is security's expression of the Reliability & resilience design principle (#12) — fail safe, degrade gracefully, recover fast.
+4. **Risk Forecasting** — estimate the probability of material impact *quantitatively* and update it as evidence arrives (Bayesian reasoning, not red/yellow/green heat maps). You can't manage "reduce probability" if you can't estimate it; forecasts guide where the marginal security dollar goes.
+5. **Automation** — **cuts across all four.** Encode the other strategies as code/infrastructure so they apply consistently, at scale, without manual toil or drift. This is security's expression of Streamlined maintenance (#11) and Fast feedback (#13).
+
+*Foundation: Rick Howard, Cybersecurity First Principles (Wiley, 2023) — itself built on Zero Trust (Kindervag), the intrusion kill chain, resilience engineering, and Bayesian risk reasoning.*
+
+---
+
 ## Foundations — the frameworks these derive from
 
 These principles are deliberately built on durable, widely-validated bodies of thought rather than private theory. The point of naming them: when extending or questioning a principle, go back to the framework rather than re-deriving from scratch.
@@ -176,6 +202,7 @@ These principles are deliberately built on durable, widely-validated bodies of t
 | Quality | **IEEE 1012 V&V** | Verification vs. validation; intentional review-gate design |
 | Iterative value | **Agile Manifesto** | Working increments; small frequent delivery; docs as part of working software |
 | Communication | **Technical-communication practice** (know-your-audience, BLUF), **Strunk & White** | Audience-tailoring; writing-style; brevity |
+| Security (domain) | **Cybersecurity First Principles** (Rick Howard) — reduce probability of material impact; Zero Trust, Kill Chain, Resilience, Risk Forecasting, Automation | The security domain section above |
 | Concrete conventions | **Conventional Commits**, **XDG Base Directory Specification** | Commit format; file layout |
 
 ### A note on Cynefin (why several rules are *decision rules*, not fixed procedures)
